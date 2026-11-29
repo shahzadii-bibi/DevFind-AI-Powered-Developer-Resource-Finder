@@ -2,11 +2,14 @@ import express from 'express';
 import { CatalogRequestError, getResource, listCategories, listResources, parseCatalogQuery } from './catalog.js';
 import { getDatabaseClient } from './db.js';
 import { parseChatRequest, runChat } from './chat/chat.js';
-import { limitChatRequests } from './chat/rateLimit.js';
+import { createRequestLimiter } from './rateLimit.js';
+import { adminRouter } from './admin/routes.js';
 
 export const app = express();
 
 app.disable('x-powered-by');
+
+const limitChatRequests = createRequestLimiter({ maxRequests: 12, message: 'Too many chat requests. Try again shortly.' });
 
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok' });
@@ -30,6 +33,8 @@ app.post('/api/chat', limitChatRequests, express.json({ limit: '16kb' }), async 
   const input = parseChatRequest(request.body);
   response.json(await runChat(getDatabaseClient(), input));
 });
+
+app.use('/api/admin', adminRouter);
 
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'API route not found.' });

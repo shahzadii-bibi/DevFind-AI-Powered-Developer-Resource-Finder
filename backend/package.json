@@ -1,0 +1,30 @@
+{
+  "name": "devfind-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/server.js",
+    "build": "prisma generate",
+    "start": "node --env-file-if-exists=.env --import tsx src/server.js",
+    "lint": "eslint .",
+    "test": "node --import tsx --test",
+    "db:check": "node --env-file-if-exists=.env --import tsx src/checkDatabase.js",
+    "db:migrate": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "express": "5.3.0",
+    "pg": "8.23.0",
+    "tsx": "4.23.15"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "prisma": "7.10.1"
+  }
+}

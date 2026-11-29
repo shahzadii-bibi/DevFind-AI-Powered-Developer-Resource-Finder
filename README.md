@@ -36,3 +36,7 @@ npm run db:migrate
 ```
 
 The connection check runs a read-only query. Prisma uses `DIRECT_URL` to apply the catalog schema and initial data migrations. Each migration runs once per database, so repeating this setup preserves later catalog edits.
+
+### AI assistant
+
+Set `GROQ_API_KEY` in the backend environment to enable AI responses. `GROQ_MODEL` defaults to `openai/gpt-oss-20b`. If the provider is unavailable, the chat shows keyword matches from the catalog. Chat context lasts while the chat page is open.

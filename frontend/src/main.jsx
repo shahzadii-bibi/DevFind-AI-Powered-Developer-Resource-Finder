@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Route, Routes } from 'react-router';
 import App from './App.jsx';
+import ChatPage from './pages/ChatPage.jsx';
 import DirectoryPage from './pages/DirectoryPage.jsx';
 import ResourcePage from './pages/ResourcePage.jsx';
 import './index.css';
@@ -10,6 +11,7 @@ createRoot(document.getElementById('root')).render(
     <Routes>
       <Route element={<App />}>
         <Route index element={<DirectoryPage />} />
+        <Route path="chat" element={<ChatPage />} />
         <Route path="categories/:category" element={<DirectoryPage />} />
         <Route path="resources/:id" element={<ResourcePage />} />
         <Route path="*" element={

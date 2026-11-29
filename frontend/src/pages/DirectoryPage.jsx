@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import CatalogCategories from '../components/CatalogCategories.jsx';
 import ResourceRow from '../components/ResourceRow.jsx';
 import { useCatalogRequest } from '../hooks/useCatalogRequest.js';
@@ -128,9 +128,10 @@ export default function DirectoryPage() {
             </div>
           )}
           {data?.resources.length === 0 && (
-            <p className="py-8 text-sm text-muted">
-              {emptyMessage}
-            </p>
+            <div className="py-8 text-sm text-muted">
+              <p>{emptyMessage}</p>
+              {query && <Link className="mt-2 inline-block font-medium text-brand underline" to="/chat">Ask DevFind</Link>}
+            </div>
           )}
           {data?.resources.length > 0 && (
             <ul className="divide-y divide-line border-b border-line">

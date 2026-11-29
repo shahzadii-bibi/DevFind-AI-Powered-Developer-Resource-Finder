@@ -40,3 +40,20 @@ The connection check runs a read-only query. Prisma uses `DIRECT_URL` to apply t
 ### AI assistant
 
 Set `GROQ_API_KEY` in the backend environment to enable AI responses. `GROQ_MODEL` defaults to `openai/gpt-oss-20b`. If the provider is unavailable, the chat shows keyword matches from the catalog. Chat context lasts while the chat page is open.
+
+
+### Admin access
+
+After applying the admin migration, set a random `ADMIN_JWT_SECRET` of at least 32 bytes in the backend environment. For production, set `ADMIN_ORIGIN` to the frontend's HTTPS origin, without a trailing slash.
+
+Create the first administrator from `backend/`. Enter the email and password privately when prompted.
+
+```sh
+read -rp 'Admin email: ' devfind_admin_email
+read -rsp 'Admin password: ' devfind_admin_password
+printf '\n'
+ADMIN_EMAIL="$devfind_admin_email" ADMIN_PASSWORD="$devfind_admin_password" npm run admin:create
+unset devfind_admin_email devfind_admin_password
+```
+
+Open `/admin` in the frontend. Existing administrators can sign in and manage resources and categories.

@@ -1,2 +1,38 @@
 # DevFind-AI-Powered-Developer-Resource-Finder
 > DevFind collects programming resources like code editors, compilers, debugging and AI tools in one place. Its AI chatbot understands natural queries, suggests relevant websites with brief summaries and direct links, helping developers easily find organized learning resources.
+
+## Local development
+
+Use Node.js 24 and npm. Install each app from its own folder with `npm ci`.
+
+Set up the development database as described below, then start Express in one terminal.
+
+```sh
+cd backend
+npm run dev
+```
+
+Start Vite in another terminal from the repository root.
+
+```sh
+cd frontend
+npm run dev
+```
+
+Open the local URL printed by Vite. The directory loads its resources through Vite's same-origin `/api` proxy. Express uses port 3000 by default. If you change `PORT`, point Vite's `DEVFIND_API_ORIGIN` at the matching local API URL.
+
+In each folder, run `npm run build`, `npm run lint`, and `npm test`. The frontend build outputs `frontend/dist/`. The backend build generates Prisma Client, and `npm start` starts Express.
+
+### Development database
+
+Set `DATABASE_URL` to the pooled development Neon URL and `DIRECT_URL` to the direct URL. The backend commands load `backend/.env` when present. Variables already set in the process environment take precedence. Use the names in `backend/.env.example` and keep actual values outside Git.
+
+Run these commands from `backend/`.
+
+```sh
+npm run build
+npm run db:check
+npm run db:migrate
+```
+
+The connection check runs a read-only query. Prisma uses `DIRECT_URL` to apply the catalog schema and initial data migrations. Each migration runs once per database, so repeating this setup preserves later catalog edits.

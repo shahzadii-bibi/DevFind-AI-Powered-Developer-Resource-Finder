@@ -1,0 +1,17 @@
+# Local development agent instructions
+AGENTS.md
+agent.md
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.log
+backend/src/generated/
+
+# Local environment and browser artifacts
+.env
+.env.*
+!.env.example
+.playwright-cli/
+output/playwright/

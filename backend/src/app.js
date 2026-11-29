@@ -1,6 +1,8 @@
 import express from 'express';
 import { CatalogRequestError, getResource, listCategories, listResources, parseCatalogQuery } from './catalog.js';
 import { getDatabaseClient } from './db.js';
+import { parseChatRequest, runChat } from './chat/chat.js';
+import { limitChatRequests } from './chat/rateLimit.js';
 
 export const app = express();
 
@@ -23,6 +25,12 @@ app.get('/api/resources/:id', async (request, response) => {
   response.json({ resource: await getResource(getDatabaseClient(), request.params.id) });
 });
 
+app.post('/api/chat', limitChatRequests, express.json({ limit: '16kb' }), async (request, response) => {
+  response.set('Cache-Control', 'no-store');
+  const input = parseChatRequest(request.body);
+  response.json(await runChat(getDatabaseClient(), input));
+});
+
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'API route not found.' });
 });
@@ -35,6 +43,15 @@ app.use('/api', (error, _request, response, next) => {
     return response.status(error.status).json({ error: error.message });
   }
 
-  console.error('Catalog request failed.');
+  if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {
+    return response.status(error.status).json({ error: 'The request body is invalid.' });
+  }
+
+  const code = error.code ?? error.name;
+  if (typeof code === 'string' && /^[A-Za-z0-9_]{2,32}$/.test(code)) {
+    console.error('DevFind API request failed (%s).', code);
+  } else {
+    console.error('DevFind API request failed.');
+  }
   return response.status(503).json({ error: 'The resource directory is temporarily unavailable.' });
 });

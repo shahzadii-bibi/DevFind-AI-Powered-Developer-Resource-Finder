@@ -33,45 +33,58 @@ export function listCategories(database) {
   });
 }
 
-export function listResources(database, { category, page, q, sort }) {
-  return database.$transaction(async (transaction) => {
-    if (category && !(await transaction.category.findUnique({ where: { slug: category }, select: { id: true } }))) {
-      throw new CatalogRequestError(404, 'Category not found.');
-    }
+export async function listResources(database, { category, page, q, sort }) {
+  const filters = [];
+  if (category) {
+    filters.push(Prisma.sql`c.slug = ${category}`);
+  }
+  if (q) {
+    const pattern = '%' + q.replace(/[\\%_]/g, '\\$&') + '%';
+    filters.push(Prisma.sql`(
+      r.name ILIKE ${pattern}
+      OR r.description ILIKE ${pattern}
+      OR c.name ILIKE ${pattern}
+      OR EXISTS (SELECT 1 FROM unnest(r.tags) AS resource_tag(tag) WHERE resource_tag.tag ILIKE ${pattern})
+    )`);
+  }
 
-    const filters = [];
-    if (category) {
-      filters.push(Prisma.sql`c.slug = ${category}`);
-    }
-    if (q) {
-      const pattern = '%' + q.replace(/[\\%_]/g, '\\$&') + '%';
-      filters.push(Prisma.sql`(
-        r.name ILIKE ${pattern}
-        OR r.description ILIKE ${pattern}
-        OR c.name ILIKE ${pattern}
-        OR EXISTS (SELECT 1 FROM unnest(r.tags) AS resource_tag(tag) WHERE resource_tag.tag ILIKE ${pattern})
-      )`);
-    }
+  const where = filters.length ? Prisma.sql`WHERE ${Prisma.join(filters, ' AND ')}` : Prisma.empty;
+  const direction = sort === 'name-desc' ? Prisma.sql`DESC` : Prisma.sql`ASC`;
+  const offset = (page - 1) * pageSize;
+  const categoryExists = category
+    ? Prisma.sql`EXISTS (SELECT 1 FROM "Category" WHERE slug = ${category})`
+    : Prisma.sql`true`;
 
-    const where = filters.length ? Prisma.sql`WHERE ${Prisma.join(filters, ' AND ')}` : Prisma.empty;
-    const source = Prisma.sql`FROM "Resource" r JOIN "Category" c ON c.id = r."categoryId" ${where}`;
-    const direction = sort === 'name-desc' ? Prisma.sql`DESC` : Prisma.sql`ASC`;
-    const offset = (page - 1) * pageSize;
-    const [{ count: total }] = await transaction.$queryRaw`SELECT count(*)::int AS count ${source}`;
-    const rows = await transaction.$queryRaw`
+  // Keep the count and page in the same snapshot, including when a page is empty.
+  const rows = await database.$queryRaw`
+    WITH matched AS (
       SELECT r.id, r.name, r.description, r.url, r.tags, c.name AS "categoryName", c.slug AS "categorySlug"
-      ${source}
-      ORDER BY lower(r.name) ${direction}, r.id ASC
-      LIMIT ${pageSize} OFFSET ${offset}
-    `;
+      FROM "Resource" r
+      JOIN "Category" c ON c.id = r."categoryId"
+      ${where}
+    ),
+    totals AS (
+      SELECT count(*)::int AS total, ${categoryExists} AS "categoryExists" FROM matched
+    ),
+    page_rows AS (
+      SELECT * FROM matched ORDER BY lower(name) ${direction}, id ASC LIMIT ${pageSize} OFFSET ${offset}
+    )
+    SELECT page_rows.*, totals.total, totals."categoryExists"
+    FROM totals LEFT JOIN page_rows ON true
+    ORDER BY lower(page_rows.name) ${direction}, page_rows.id ASC
+  `;
 
-    const resources = rows.map(({ categoryName, categorySlug, ...resource }) => ({
-      ...resource,
-      category: { name: categoryName, slug: categorySlug },
+  const { total, categoryExists: validCategory } = rows[0];
+  if (!validCategory) {
+    throw new CatalogRequestError(404, 'Category not found.');
+  }
+
+  const resources = rows.filter(({ id }) => id !== null)
+    .map(({ id, name, description, url, tags, categoryName, categorySlug }) => ({
+      id, name, description, url, tags, category: { name: categoryName, slug: categorySlug },
     }));
 
-    return { resources, pagination: { page, pageSize, total } };
-  }, { isolationLevel: 'RepeatableRead' });
+  return { resources, pagination: { page, pageSize, total } };
 }
 
 export async function getResource(database, rawId) {

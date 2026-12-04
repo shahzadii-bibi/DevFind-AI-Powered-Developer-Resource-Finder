@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { sendChat } from '../api/chat.js';
 import ChatResources from '../components/ChatResources.jsx';
+import Icon from '../components/Icon.jsx';
 
 const examples = [
   'Find a browser tool for testing REST APIs',
@@ -64,37 +65,23 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100dvh-61px)] max-w-4xl flex-col px-5 pb-6 pt-9 sm:px-9 sm:pt-12">
-      <div className="border-b border-line pb-5">
-        <h1 className="text-4xl font-semibold tracking-tight">Ask DevFind</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">Describe what you need and find matching tools in the directory.</p>
+    <main id="main-content" tabIndex={-1} className="page-shell max-w-[55rem]">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="page-title">Ask DevFind</h1>
+        <p className="mt-3 text-base leading-relaxed text-muted">Describe what you need and find matching tools in the directory.</p>
       </div>
 
-      <div className="flex-1">
-        {turns.length === 0 && (
-          <div className="py-7">
-            <h2 className="mb-2 font-mono text-xs text-muted">Try a question</h2>
-            <ul className="divide-y divide-line border-y border-line">
-              {examples.map((example) => (
-                <li key={example}>
-                  <button className="w-full cursor-pointer py-3 text-left text-sm text-brand hover:underline" type="button" onClick={() => submit(example)}>
-                    {example}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
+      <div className="space-y-5 empty:hidden">
         {turns.map((turn) => (
-          <section aria-label="Chat turn" className="border-b border-line py-6" key={turn.id}>
-            <p className="max-w-prose whitespace-pre-wrap break-words text-base font-medium">{turn.input.message}</p>
-            <div className="mt-3 border-l-2 border-brand-light pl-3 sm:pl-4">
-              {!turn.reply && !turn.error && <p className="text-sm text-muted" role="status">Finding resources…</p>}
-              {turn.error && <p className="text-sm text-muted" role="alert">{turn.error}</p>}
+          <section aria-label="Chat turn" className="min-w-0" key={turn.id}>
+            <p className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-brand-light px-4 py-3 text-sm leading-relaxed font-medium wrap-anywhere whitespace-pre-wrap">{turn.input.message}</p>
+            <div className="panel mt-3 px-4 py-4 sm:px-5">
+              <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon name="chat" className="size-4 text-brand" />DevFind</p>
+              {!turn.reply && !turn.error && <p className="flex items-center gap-2 text-sm text-muted" role="status"><span aria-hidden="true" className="size-2 rounded-full bg-brand motion-safe:animate-pulse" />Finding resources…</p>}
+              {turn.error && <p className="feedback-error" role="alert">{turn.error}</p>}
               {turn.reply && (
                 <>
-                  <p className="text-sm leading-relaxed text-muted" role="status">{turn.reply.message}</p>
+                  <p className="text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-muted" role="status">{turn.reply.message}</p>
                   {turn.reply.resources.length > 0 && (
                     <ChatResources
                       reply={turn.reply}
@@ -104,12 +91,12 @@ export default function ChatPage() {
                       onSelection={toggleSelection}
                     />
                   )}
-                  {!turn.reply.resources.length && <Link className="mt-2 inline-block text-sm text-brand underline" to="/">Browse the directory</Link>}
+                  {!turn.reply.resources.length && <Link className="text-link mt-2 inline-block text-sm" to="/">Browse the directory</Link>}
                 </>
               )}
               {turn.id === turns.at(-1).id && (turn.error || turn.reply?.kind === 'fallback') && (
                 <button
-                  className="mt-3 cursor-pointer text-sm font-medium text-brand underline disabled:opacity-45"
+                  className="button button-secondary mt-3"
                   disabled={isPending}
                   onClick={() => submit(turn.input.message, turn.input.selectedIds)}
                   type="button"
@@ -120,14 +107,14 @@ export default function ChatPage() {
             </div>
           </section>
         ))}
-        <div className="scroll-mb-40" ref={lastTurn} />
+        {turns.length > 0 && <div className="scroll-mb-40" ref={lastTurn} />}
       </div>
 
-      <div className="sticky bottom-0 mt-6 border-t border-line bg-paper pt-3">
+      <div className={'glass rounded-2xl p-2.5 sm:p-3 ' + (turns.length ? 'sticky bottom-3 z-10 mt-4' : '')}>
         {selectedIds.length > 0 && (
           <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <button
-              className="cursor-pointer font-semibold text-brand underline disabled:cursor-default disabled:no-underline disabled:opacity-55"
+              className="button button-secondary"
               disabled={isPending || selectedIds.length < 2}
               onClick={() => submit('Compare the selected websites.', selectedIds)}
               type="button"
@@ -141,7 +128,7 @@ export default function ChatPage() {
           <label className="sr-only" htmlFor="chat-message">Your message</label>
           <div className="flex items-end gap-2">
             <textarea
-              className="min-w-0 flex-1 resize-y rounded-sm border border-line bg-white px-3 py-2.5 text-sm leading-relaxed placeholder:text-muted"
+              className="control max-h-36 flex-1 resize-y leading-relaxed"
               id="chat-message"
               maxLength={500}
               onChange={(event) => setDraft(event.target.value)}
@@ -150,16 +137,31 @@ export default function ChatPage() {
               value={draft}
             />
             <button
-              className="cursor-pointer rounded-sm bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand/90 disabled:cursor-default disabled:opacity-45"
+              className="button button-primary"
               disabled={isPending || !draft.trim()}
               type="submit"
             >
-              Send
+              Send <Icon name="arrowUp" />
             </button>
           </div>
           <p className="mt-1.5 text-right font-mono text-xs text-muted">{draft.length}/500</p>
         </form>
       </div>
+      {turns.length === 0 && (
+        <section aria-labelledby="suggested-questions" className="mt-7">
+          <h2 id="suggested-questions" className="mb-3 text-sm font-semibold">Suggested questions</h2>
+          <ul className="grid gap-2 sm:grid-cols-3">
+            {examples.map((example) => (
+              <li className="min-w-0" key={example}>
+                <button className="panel flex min-h-14 w-full cursor-pointer items-center justify-between gap-2 px-3 py-3 text-left text-sm leading-snug font-medium hover:border-brand hover:text-brand motion-safe:transition-colors sm:h-full sm:px-4" type="button" onClick={() => submit(example)}>
+                  {example}
+                  <Icon name="arrowRight" className="size-4 text-brand" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

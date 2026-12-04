@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { requestAdmin } from '../../api/admin.js';
 import AdminCatalogForm from './AdminCatalogForm.jsx';
+import Icon from '../Icon.jsx';
 
-const secondary = 'cursor-pointer rounded-sm border border-line px-3 py-2 text-sm font-medium hover:bg-field disabled:cursor-default disabled:opacity-45';
-const primary = 'cursor-pointer rounded-sm bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand/90 disabled:opacity-45';
+const secondary = 'button button-secondary';
+const primary = 'button button-primary';
 
 export default function AdminCatalog({ onSessionExpired }) {
   const [tab, setTab] = useState('resources');
@@ -99,13 +100,13 @@ export default function AdminCatalog({ onSessionExpired }) {
   const totalPages = data ? Math.max(1, Math.ceil(data.pagination.total / data.pagination.pageSize)) : 1;
 
   return (
-    <section aria-label="Manage catalog" className="mt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-        <div className="flex flex-wrap gap-2" aria-label="Catalog section">
+    <section aria-label="Manage catalog" className="mt-6 sm:mt-8">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1 rounded-[0.9rem] border border-line bg-field p-1" role="group" aria-label="Catalog section">
           {['resources', 'categories'].map((item) => (
             <button
               aria-pressed={tab === item}
-              className={secondary + (tab === item ? ' bg-brand-light text-brand' : '')}
+              className={'button ' + (tab === item ? 'border-line bg-white text-brand-dark shadow-sm' : 'button-quiet')}
               disabled={saving}
               key={item}
               onClick={() => selectTab(item)}
@@ -121,24 +122,24 @@ export default function AdminCatalog({ onSessionExpired }) {
           onClick={() => startAction({ kind: 'edit', type, item: null })}
           type="button"
         >
-          Add {type}
+          <Icon name="plus" /> Add {type}
         </button>
       </div>
 
-      {notice && <p className="mt-3 text-sm font-medium text-brand" role="status">{notice}</p>}
+      {notice && <p className="feedback-success my-4" role="status">{notice}</p>}
       {loadError && (
         <div className="mt-4">
-          <p className="text-sm text-muted" role="alert">{loadError}</p>
-          <button className="mt-2 cursor-pointer text-sm text-brand underline" onClick={reload} type="button">Try again</button>
+          <p className="feedback-error" role="alert">{loadError}</p>
+          <button className="text-link mt-2 cursor-pointer text-sm" onClick={reload} type="button">Try again</button>
         </div>
       )}
       {action && (
-        <div className="mt-4" ref={actionPanel} tabIndex={-1}>
+        <div className="panel my-4 p-4 sm:p-6" ref={actionPanel} tabIndex={-1}>
           {action.kind === 'delete' ? (
-            <div className="border-y border-line py-4">
-              <h2 className="mb-3 text-lg font-semibold">Delete {action.item.name}?</h2>
+            <div className="rounded-xl bg-danger-light p-4 sm:p-5">
+              <h2 className="mb-3 text-lg font-semibold wrap-anywhere">Delete {action.item.name}?</h2>
               <div className="flex flex-wrap gap-2">
-                <button className={primary} disabled={saving} onClick={() => applyAction()} type="button">Confirm deletion</button>
+                <button className="button button-danger" disabled={saving} onClick={() => applyAction()} type="button">Confirm deletion</button>
                 <button className={secondary} disabled={saving} onClick={() => startAction(null)} type="button">Cancel</button>
               </div>
             </div>
@@ -153,20 +154,20 @@ export default function AdminCatalog({ onSessionExpired }) {
               type={action.type}
             />
           )}
-          {actionError && <p className="mt-3 text-sm text-muted" role="alert">{actionError}</p>}
+          {actionError && <p className="feedback-error mt-3" role="alert">{actionError}</p>}
         </div>
       )}
 
-      {isLoading && <p className="py-4 text-sm text-muted" role="status">Loading catalog…</p>}
+      {isLoading && <p className="panel p-5 text-sm text-muted" role="status">Loading catalog…</p>}
       {!isLoading && !loadError && (
         <>
           {items.length ? (
-            <ul className="divide-y divide-line border-b border-line">
+            <ul className="panel divide-y divide-line">
               {items.map((item) => (
-                <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between" key={item.id}>
-                  <div className="min-w-0">
-                    <h2 className="break-words font-semibold">{item.name}</h2>
-                    <p className="mt-0.5 text-sm text-muted">
+                <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-5" key={item.id}>
+                  <div className="min-w-0 flex-[1_1_13rem]">
+                    <h2 className="font-semibold wrap-anywhere">{item.name}</h2>
+                    <p className="mt-0.5 text-sm wrap-anywhere text-muted">
                       {categoryTab ? item.resourceCount + (item.resourceCount === 1 ? ' resource' : ' resources') : item.category.name}
                     </p>
                   </div>
@@ -174,14 +175,14 @@ export default function AdminCatalog({ onSessionExpired }) {
                     <button className={secondary} disabled={saving} onClick={() => startAction({ kind: 'edit', type, item })} type="button">
                       {categoryTab ? 'Rename' : 'Edit'}<span className="sr-only"> {item.name}</span>
                     </button>
-                    <button className={secondary} disabled={saving} onClick={() => startAction({ kind: 'delete', type, item })} type="button">
+                    <button className="button button-quiet text-danger enabled:hover:bg-danger-light enabled:hover:text-danger" disabled={saving} onClick={() => startAction({ kind: 'delete', type, item })} type="button">
                       Delete<span className="sr-only"> {item.name}</span>
                     </button>
                   </div>
                 </li>
               ))}
             </ul>
-          ) : <p className="py-4 text-sm text-muted">{categoryTab ? 'There are no categories.' : 'There are no resources on this page.'}</p>}
+          ) : <p className="panel p-5 text-sm text-muted">{categoryTab ? 'There are no categories.' : 'There are no resources on this page.'}</p>}
           {!categoryTab && (totalPages > 1 || page > 1) && (
             <nav aria-label="Catalog pages" className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <button className={secondary} disabled={page <= 1} onClick={() => goToPage(page - 1)} type="button">Previous</button>

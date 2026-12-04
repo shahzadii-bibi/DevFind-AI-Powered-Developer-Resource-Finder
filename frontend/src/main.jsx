@@ -17,9 +17,9 @@ createRoot(document.getElementById('root')).render(
         <Route path="categories/:category" element={<DirectoryPage />} />
         <Route path="resources/:id" element={<ResourcePage />} />
         <Route path="*" element={
-          <main className="mx-auto max-w-7xl px-5 py-12 sm:px-9">
-            <h1 className="mb-4 text-3xl font-semibold">Page not found</h1>
-            <Link className="text-brand underline" to="/">Browse the directory</Link>
+          <main id="main-content" tabIndex={-1} className="page-shell">
+            <h1 className="page-title mb-4">Page not found</h1>
+            <Link className="text-link" to="/">Browse the directory</Link>
           </main>
         } />
       </Route>

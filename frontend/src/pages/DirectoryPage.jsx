@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import CatalogCategories from '../components/CatalogCategories.jsx';
+import Icon from '../components/Icon.jsx';
 import ResourceRow from '../components/ResourceRow.jsx';
 import { useCatalogRequest } from '../hooks/useCatalogRequest.js';
 
-const buttonClass = 'cursor-pointer rounded-sm border border-line px-3 py-2 text-sm font-medium hover:bg-field disabled:cursor-default disabled:opacity-45 disabled:hover:bg-paper';
+const buttonClass = 'button button-secondary';
 
 function SearchForm({ query, onSearch }) {
   const [error, setError] = useState(null);
@@ -23,22 +24,25 @@ function SearchForm({ query, onSearch }) {
 
   return (
     <>
-      <form className="flex items-stretch gap-2" role="search" onSubmit={submit}>
+      <form className="flex min-w-0 items-stretch gap-2" role="search" onSubmit={submit}>
         <label className="sr-only" htmlFor="resource-search">Search resources</label>
-        <input
-          className="min-w-0 flex-1 rounded-sm border border-line bg-white px-3 py-2.5 text-sm placeholder:text-muted"
-          id="resource-search"
-          name="q"
-          type="search"
-          placeholder="Name, category, or keyword"
-          defaultValue={query}
-          maxLength={150}
-        />
-        <button className="cursor-pointer rounded-sm bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand/90" type="submit">
+        <div className="relative min-w-0 flex-1">
+          <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
+          <input
+            className="control h-full pl-10"
+            id="resource-search"
+            name="q"
+            type="search"
+            placeholder="Name, category, or keyword"
+            defaultValue={query}
+            maxLength={150}
+          />
+        </div>
+        <button className="button button-primary px-4 sm:px-6" type="submit">
           Search
         </button>
       </form>
-      {error && <p className="mt-2 text-sm text-muted" role="alert">{error}</p>}
+      {error && <p className="feedback-error mt-2" role="alert">{error}</p>}
     </>
   );
 }
@@ -87,22 +91,23 @@ export default function DirectoryPage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-9 sm:pt-14">
-      <div className="mb-8 max-w-3xl lg:mb-12">
-        <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{title}</h1>
-        {!category && <p className="mt-3 text-base leading-relaxed text-muted">Browse tools and references for software development.</p>}
+    <main id="main-content" tabIndex={-1} className="page-shell">
+      <div className="mb-6 max-w-3xl sm:mb-9">
+        <h1 className="page-title sm:text-[3.5rem]">{title}</h1>
+        {!category && <p className="mt-3 text-base leading-relaxed text-muted sm:text-lg">Find tools, docs, and playgrounds for your next development task.</p>}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
-        <CatalogCategories categories={categories} error={categoryRequest.error} retry={categoryRequest.retry} />
-        <section aria-label="Resource results" aria-busy={isLoading}>
+      <div className="grid gap-4 md:grid-cols-[12.5rem_minmax(0,1fr)] md:gap-x-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-x-8">
+        <div className="min-w-0 md:col-start-2">
           <SearchForm key={query} query={query} onSearch={(q) => updateSearch({ q, page: null })} />
-
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-              {pagination && <p role="status">{pagination.total} {pagination.total === 1 ? 'resource' : 'resources'}{query ? ' for “' + query + '”' : ''}</p>}
+        </div>
+        <CatalogCategories activeName={category ? title : 'All resources'} categories={categories} error={categoryRequest.error} retry={categoryRequest.retry} />
+        <section className="min-w-0 md:col-start-2" aria-label="Resource results" aria-busy={isLoading}>
+          <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm wrap-anywhere text-muted">
+              {pagination && <p className="font-semibold text-ink" role="status">{pagination.total} {pagination.total === 1 ? 'resource' : 'resources'}{query ? ' for “' + query + '”' : ''}</p>}
               {query && (
-                <button className="cursor-pointer font-medium text-brand underline" type="button" onClick={() => updateSearch({ q: null, page: null })}>
+                <button className="text-link cursor-pointer" type="button" onClick={() => updateSearch({ q: null, page: null })}>
                   Clear search
                 </button>
               )}
@@ -110,7 +115,7 @@ export default function DirectoryPage() {
             <label className="flex items-center gap-2 text-sm text-muted">
               Sort
               <select
-                className="cursor-pointer rounded-sm border border-line bg-paper px-2 py-1.5 text-ink"
+                className="control min-h-11 cursor-pointer py-1.5"
                 value={sort}
                 onChange={(event) => updateSearch({ sort: event.target.value === 'name-asc' ? null : event.target.value, page: null })}
               >
@@ -120,21 +125,21 @@ export default function DirectoryPage() {
             </label>
           </div>
 
-          {isLoading && <p className="py-8 text-sm text-muted" role="status">Loading resources…</p>}
+          {isLoading && <p className="panel px-5 py-8 text-sm text-muted" role="status">Loading resources…</p>}
           {error && (
-            <div className="py-8 text-sm">
-              <p className="text-muted" role="alert">{error}</p>
-              <button className="mt-3 cursor-pointer text-brand underline" type="button" onClick={retry}>Try again</button>
+            <div className="feedback-error">
+              <p role="alert">{error}</p>
+              <button className="text-link mt-3 cursor-pointer" type="button" onClick={retry}>Try again</button>
             </div>
           )}
           {data?.resources.length === 0 && (
-            <div className="py-8 text-sm text-muted">
+            <div className="panel px-5 py-8 text-sm text-muted">
               <p>{emptyMessage}</p>
-              {query && <Link className="mt-2 inline-block font-medium text-brand underline" to="/chat">Ask DevFind</Link>}
+              {query && <Link className="text-link mt-2 inline-block" to="/chat">Ask DevFind</Link>}
             </div>
           )}
           {data?.resources.length > 0 && (
-            <ul className="divide-y divide-line border-b border-line">
+            <ul className="panel divide-y divide-line">
               {data.resources.map((resource) => <ResourceRow key={resource.id} resource={resource} />)}
             </ul>
           )}

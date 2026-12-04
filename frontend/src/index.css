@@ -1,20 +1,120 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: Geist;
+  src: url("./assets/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @theme {
-  --color-paper: #faf9f5;
-  --color-ink: #1d2524;
-  --color-muted: #505b57;
-  --color-line: #dcded6;
-  --color-field: #f0f1eb;
-  --color-brand: #185447;
-  --color-brand-light: #e5eee9;
+  --font-sans: Geist, system-ui, sans-serif;
+  --color-paper: #f3f5fa;
+  --color-ink: #16213a;
+  --color-muted: #4f5d74;
+  --color-line: #dce2ee;
+  --color-control: #78869d;
+  --color-field: #eef2f9;
+  --color-brand: #2847d8;
+  --color-brand-dark: #2039b1;
+  --color-brand-light: #e7edff;
+  --color-danger: #a1263e;
+  --color-danger-light: #fff1f3;
+  --color-success: #166246;
 }
 
-body {
-  @apply min-w-0 bg-paper text-ink antialiased;
+@layer base {
+  html {
+    scroll-padding-top: 8rem;
+  }
+
+  body {
+    @apply min-w-0 bg-paper text-ink antialiased;
+    background-image: radial-gradient(ellipse 48rem 19rem at 72% 0%, #dbe5ff 0%, transparent 94%);
+    background-repeat: no-repeat;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 3px;
+@layer components {
+  .page-shell {
+    @apply mx-auto w-full max-w-[76rem] px-4 pb-14 pt-7 sm:px-7 sm:pt-11 lg:px-10;
+  }
+
+  .page-title {
+    @apply text-4xl leading-[1.06] font-semibold tracking-[-0.06em] wrap-anywhere sm:text-5xl;
+  }
+
+  .glass {
+    @apply border border-white bg-white;
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #7187ad2b, 0 8px 28px #263e7418;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .glass {
+      background-color: #f9fbffdb;
+      -webkit-backdrop-filter: blur(14px) saturate(125%);
+      backdrop-filter: blur(14px) saturate(125%);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .glass {
+      background-color: var(--color-white);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .panel {
+    @apply rounded-2xl border border-line bg-white shadow-[0_3px_10px_#263e740b];
+  }
+
+  .button {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent px-3.5 py-2 text-center text-sm leading-tight font-semibold motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .button-primary {
+    @apply border-brand bg-brand text-white enabled:hover:border-brand-dark enabled:hover:bg-brand-dark;
+  }
+
+  .button-secondary {
+    @apply border-control bg-white text-ink enabled:hover:bg-field;
+  }
+
+  .button-quiet {
+    @apply text-muted hover:bg-field hover:text-ink;
+  }
+
+  .button-danger {
+    @apply bg-danger text-white enabled:hover:bg-[#861c32];
+  }
+
+  .control {
+    @apply min-h-11 w-full min-w-0 rounded-xl border border-control bg-white px-3 py-2.5 text-base text-ink placeholder:text-muted sm:text-sm;
+  }
+
+  .text-link {
+    @apply font-semibold text-brand underline-offset-4 hover:underline;
+  }
+
+  .category-label {
+    @apply inline-block max-w-full rounded-md bg-brand-light px-2 py-1 text-xs leading-snug font-semibold wrap-anywhere text-brand-dark;
+  }
+
+  .tag {
+    @apply rounded-md border border-line bg-field px-1.5 py-0.5 font-mono text-xs wrap-anywhere text-muted;
+  }
+
+  .feedback-error {
+    @apply rounded-xl border border-danger/25 bg-danger-light px-4 py-3 text-sm wrap-anywhere text-danger;
+  }
+
+  .feedback-success {
+    @apply rounded-xl border border-success/25 bg-[#edf8f2] px-4 py-3 text-sm text-success;
+  }
 }

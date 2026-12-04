@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { sendChat } from '../api/chat.js';
 import ChatResources from '../components/ChatResources.jsx';
 import Icon from '../components/Icon.jsx';
+
+const comparisonLimit = 6;
 
 const examples = [
   'Find a browser tool for testing REST APIs',
@@ -11,7 +13,10 @@ const examples = [
 ];
 
 export default function ChatPage() {
-  const [draft, setDraft] = useState('');
+  const { pathname, search, hash, state } = useLocation();
+  const navigate = useNavigate();
+  const searchDraft = typeof state?.searchDraft === 'string' ? state.searchDraft : '';
+  const [draft, setDraft] = useState(() => searchDraft.slice(0, 500));
   const [turns, setTurns] = useState([]);
   const [context, setContext] = useState(undefined);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -19,6 +24,13 @@ export default function ChatPage() {
   const request = useRef(null);
   const nextId = useRef(0);
   const lastTurn = useRef(null);
+  const selectionLimitReached = selectedIds.length >= comparisonLimit;
+
+  useEffect(() => {
+    if (searchDraft) {
+      navigate({ pathname, search, hash }, { replace: true, state: null });
+    }
+  }, [hash, navigate, pathname, search, searchDraft]);
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
@@ -88,6 +100,7 @@ export default function ChatPage() {
                       selectedIds={selectedIds}
                       shownIds={context?.shownIds ?? []}
                       isPending={isPending}
+                      selectionLimitReached={selectionLimitReached}
                       onSelection={toggleSelection}
                     />
                   )}
@@ -121,7 +134,11 @@ export default function ChatPage() {
             >
               Compare selected ({selectedIds.length})
             </button>
+            <button className="button button-quiet" disabled={isPending} onClick={() => setSelectedIds([])} type="button">
+              Clear selection
+            </button>
             {selectedIds.length === 1 && <span className="text-muted">Select one more website.</span>}
+            {selectionLimitReached && <span className="text-muted" role="status">You can compare up to {comparisonLimit} websites.</span>}
           </div>
         )}
         <form onSubmit={(event) => { event.preventDefault(); submit(draft); }}>

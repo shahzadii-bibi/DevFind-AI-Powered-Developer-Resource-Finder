@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { VisitWebsite } from './ResourceRow.jsx';
 
-export default function ChatResources({ reply, selectedIds, shownIds, isPending, onSelection }) {
+export default function ChatResources({ reply, selectedIds, shownIds, isPending, selectionLimitReached, onSelection }) {
   const recommendations = reply.kind === 'recommendations';
   const compare = reply.kind === 'compare';
   const label = reply.kind === 'fallback' ? 'Directory results' : compare ? 'Comparison' : 'Resources';
@@ -37,7 +37,7 @@ export default function ChatResources({ reply, selectedIds, shownIds, isPending,
                       aria-label={'Select ' + resource.name + ' for comparison'}
                       checked={selected}
                       className="size-4 accent-brand"
-                      disabled={isPending || (selectedIds.length >= 6 && !selected)}
+                      disabled={isPending || (selectionLimitReached && !selected)}
                       onChange={(event) => onSelection(resource.id, event.target.checked)}
                       type="checkbox"
                     />

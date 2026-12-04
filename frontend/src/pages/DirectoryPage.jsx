@@ -135,7 +135,7 @@ export default function DirectoryPage() {
           {data?.resources.length === 0 && (
             <div className="panel px-5 py-8 text-sm text-muted">
               <p>{emptyMessage}</p>
-              {query && <Link className="text-link mt-2 inline-block" to="/chat">Ask DevFind</Link>}
+              {query && <Link className="text-link mt-2 inline-block" state={{ searchDraft: query }} to="/chat">Ask DevFind</Link>}
             </div>
           )}
           {data?.resources.length > 0 && (

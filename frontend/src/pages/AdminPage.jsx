@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { requestAdmin } from '../api/admin.js';
 import AdminCatalog from '../components/admin/AdminCatalog.jsx';
+import Icon from '../components/Icon.jsx';
 
 function AdminSignIn({ onSignIn }) {
   const [pending, setPending] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState('');
 
   async function submit(event) {
@@ -12,6 +14,7 @@ function AdminSignIn({ onSignIn }) {
     const fields = new FormData(form);
     setError('');
     setPending(true);
+    setPasswordVisible(false);
     try {
       await requestAdmin('/login', {
         method: 'POST',
@@ -32,10 +35,29 @@ function AdminSignIn({ onSignIn }) {
         Email
         <input autoComplete="username" className="control" name="email" required type="email" />
       </label>
-      <label className="grid gap-1.5 text-sm font-medium">
-        Password
-        <input autoComplete="current-password" className="control" name="password" required type="password" />
-      </label>
+      <div className="grid gap-1.5 text-sm font-medium">
+        <label htmlFor="admin-password">Password</label>
+        <div className="relative">
+          <input
+            autoComplete="current-password"
+            className="control pr-14"
+            id="admin-password"
+            name="password"
+            required
+            type={passwordVisible ? 'text' : 'password'}
+          />
+          <button
+            aria-controls="admin-password"
+            aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+            className="button button-quiet absolute inset-y-0 right-0 w-11 p-0"
+            disabled={pending}
+            onClick={() => setPasswordVisible((visible) => !visible)}
+            type="button"
+          >
+            <Icon name={passwordVisible ? 'eyeOff' : 'eye'} />
+          </button>
+        </div>
+      </div>
       {error && <p className="feedback-error" role="alert">{error}</p>}
       <button className="button button-primary w-full" disabled={pending} type="submit">
         {pending ? 'Signing in…' : 'Sign in'}

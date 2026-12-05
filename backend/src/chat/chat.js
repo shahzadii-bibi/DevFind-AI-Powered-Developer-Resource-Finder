@@ -175,8 +175,8 @@ export async function runChat(database, { message, context, selectedIds }) {
       const note = direct
         ? 'The directory does not have enough information to answer that request.'
         : action === 'alternatives'
-          ? 'I found no additional matches.'
-          : 'I found no suitable match.';
+          ? 'I found no additional matches in the DevFind catalog.'
+          : 'I found no suitable match in the DevFind catalog.';
       const result = reply('notice', note, context);
       if (!direct && webSearchEnabled()) {
         result.webSearchQuery = topicHint;

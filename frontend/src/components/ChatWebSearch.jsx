@@ -55,8 +55,8 @@ export default function ChatWebSearch({ query }) {
             <ul aria-label="External search results" className="divide-y divide-line">
               {results.map(({ domain, snippet, title, url }) => (
                 <li className="min-w-0 py-3 last:pb-0" key={url}>
-                  <p className="category-label wrap-anywhere">{domain}</p>
-                  <a className="text-link mt-1 inline-flex items-baseline gap-2 text-sm font-semibold" href={url} rel="noopener noreferrer" target="_blank">
+                  <p className="mb-1 text-xs font-medium wrap-anywhere text-muted">{domain}</p>
+                  <a className="text-link inline-flex items-baseline gap-2 text-sm font-semibold" href={url} rel="noopener noreferrer" target="_blank">
                     <span className="wrap-anywhere">{title}<span className="sr-only"> (opens in a new tab)</span></span>
                     <Icon name="arrowUpRight" />
                   </a>

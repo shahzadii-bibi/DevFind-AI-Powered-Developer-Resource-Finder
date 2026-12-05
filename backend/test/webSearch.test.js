@@ -45,7 +45,13 @@ test('web search validates input, limits requests and only returns safe provider
     assert.equal(body.max_results, 5);
     return Response.json({
       results: [
-        { title: 'Debugger', url: 'https://example.com/debugger#intro', content: 'Read the documentation.' },
+        {
+          title: 'Zig Playground Online | Run Zig',
+          url: 'https://example.com/debugger#intro',
+          content: 'Zig 0.16· no installation required # Zig Playground Online Free Zig playground and online compiler. ' +
+            'Write, compile, and run Zig code in your browser. Open the Zig playground ## Review this application',
+        },
+        { title: 'Zig Playground', url: 'https://example.com/code', content: 'Zig Playground ; debug · print("Hello, {s}!");' },
         { title: 'Duplicate', url: 'https://example.com/debugger#faq' },
         { title: 'Unsafe', url: 'javascript:alert(1)' },
         { title: 'Credentials', url: 'https://name:pass@example.com/' },
@@ -58,7 +64,15 @@ test('web search validates input, limits requests and only returns safe provider
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await response.json(), {
-    results: [{ title: 'Debugger', url: 'https://example.com/debugger', domain: 'example.com', snippet: 'Read the documentation.' }],
+    results: [
+      {
+        title: 'Zig Playground Online | Run Zig',
+        url: 'https://example.com/debugger',
+        domain: 'example.com',
+        snippet: 'Free Zig playground and online compiler. Write, compile, and run Zig code in your browser.',
+      },
+      { title: 'Zig Playground', url: 'https://example.com/code', domain: 'example.com', snippet: '' },
+    ],
   });
   providerStatus = 432;
   assert.equal((await post('browser debugger')).status, 429);
@@ -83,6 +97,7 @@ test('chat offers a web search for a catalog miss when enabled', async (context)
   const input = parseChatRequest({ message: 'Find a sample tool' });
   const result = await runChat(database, input);
   assert.equal(result.webSearchQuery, 'Find a sample tool');
+  assert.equal(result.message, 'I found no suitable match in the DevFind catalog.');
   assert.deepEqual(result.resources, []);
   action = 'unsupported';
   assert.equal((await runChat(database, input)).webSearchQuery, undefined);

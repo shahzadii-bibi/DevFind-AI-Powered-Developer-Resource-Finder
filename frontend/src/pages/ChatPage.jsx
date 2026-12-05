@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { sendChat } from '../api/chat.js';
 import ChatResources from '../components/ChatResources.jsx';
+import ChatWebSearch from '../components/ChatWebSearch.jsx';
 import Icon from '../components/Icon.jsx';
 
 const comparisonLimit = 6;
@@ -105,6 +106,7 @@ export default function ChatPage() {
                     />
                   )}
                   {!turn.reply.resources.length && <Link className="text-link mt-2 inline-block text-sm" to="/">Browse the directory</Link>}
+                  {turn.reply.webSearchQuery && <ChatWebSearch query={turn.reply.webSearchQuery} />}
                 </>
               )}
               {turn.id === turns.at(-1).id && (turn.error || turn.reply?.kind === 'fallback') && (

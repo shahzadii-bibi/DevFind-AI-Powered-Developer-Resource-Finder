@@ -1,6 +1,7 @@
 import { CatalogRequestError, listCategories } from '../catalog.js';
 import { getChatResources, rankChatResources } from './chatCatalog.js';
 import { chooseEvidence, GroqUnavailable, interpretRequest } from './groq.js';
+import { webSearchEnabled } from './webSearch.js';
 
 const maxShown = 64;
 const maxSelected = 6;
@@ -176,7 +177,11 @@ export async function runChat(database, { message, context, selectedIds }) {
         : action === 'alternatives'
           ? 'I found no additional matches.'
           : 'I found no suitable match.';
-      return reply('notice', note, context);
+      const result = reply('notice', note, context);
+      if (!direct && webSearchEnabled()) {
+        result.webSearchQuery = topicHint;
+      }
+      return result;
     }
 
     if (direct) {

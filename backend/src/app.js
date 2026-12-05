@@ -2,6 +2,7 @@ import express from 'express';
 import { CatalogRequestError, getResource, listCategories, listResources, parseCatalogQuery } from './catalog.js';
 import { getDatabaseClient } from './db.js';
 import { parseChatRequest, runChat } from './chat/chat.js';
+import { parseWebSearchQuery, searchWeb } from './chat/webSearch.js';
 import { createRequestLimiter } from './rateLimit.js';
 import { adminRouter } from './admin/routes.js';
 
@@ -32,6 +33,17 @@ app.post('/api/chat', limitChatRequests, express.json({ limit: '16kb' }), async 
   response.set('Cache-Control', 'no-store');
   const input = parseChatRequest(request.body);
   response.json(await runChat(getDatabaseClient(), input));
+});
+
+const limitWebSearch = createRequestLimiter({
+  maxRequests: 6,
+  message: 'Too many web searches. Try again shortly.',
+});
+
+app.post('/api/chat/web-search', limitWebSearch, express.json({ limit: '4kb' }), async (request, response) => {
+  response.set('Cache-Control', 'no-store');
+  const query = parseWebSearchQuery(request.body);
+  response.json({ results: await searchWeb(query) });
 });
 
 app.use('/api/admin', adminRouter);

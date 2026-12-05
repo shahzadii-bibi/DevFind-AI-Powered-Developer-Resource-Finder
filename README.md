@@ -42,6 +42,12 @@ The connection check runs a read-only query. Prisma uses `DIRECT_URL` to apply t
 Set `GROQ_API_KEY` in the backend environment to enable AI responses. `GROQ_MODEL` defaults to `openai/gpt-oss-20b`. If the provider is unavailable, the chat shows keyword matches from the catalog. Chat context lasts while the chat page is open.
 
 
+### Web search
+
+DevFind v1 offers **Search the web** in chat when the catalog has no suitable match. Set `TAVILY_API_KEY` in the backend environment to enable it. Each click runs one Tavily Basic Search and shows up to five external results with source domains and direct links. Web results stay in the active chat. An administrator can add a useful result through the existing catalog dashboard to make it available for catalog recommendations and comparisons.
+
+On Render, set the key in the backend service’s Environment settings and redeploy. If Tavily is unavailable or its quota runs out, the web search action displays an error and catalog chat remains available.
+
 ### Admin access
 
 After applying the admin migration, set a random `ADMIN_JWT_SECRET` of at least 32 bytes in the backend environment. For production, set `ADMIN_ORIGIN` to the frontend's HTTPS origin, without a trailing slash.
